@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -93,6 +95,17 @@ class ProductoServiceTest {
     }
 
     /** Crea un formulario de producto valido con las cantidades indicadas. */
+    @Test
+    void guardarProductoConNombreRepetidoNoEstaPermitido() {
+        when(productoRepository.existsByNombreIgnoreCase(anyString())).thenReturn(true);
+
+        ReglaNegocioException error = assertThrows(ReglaNegocioException.class,
+                () -> productoService.guardarProducto(crearFormulario(5, 10)));
+
+        assertEquals("Ya existe un producto con el nombre Club Colombia", error.getMessage());
+        verify(productoRepository, never()).save(any(Producto.class));
+    }
+
     private ProductoFormulario crearFormulario(int cantidad, int stockMinimo) {
         ProductoFormulario formulario = new ProductoFormulario();
         formulario.setIdCategoria(1);

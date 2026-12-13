@@ -17,7 +17,7 @@ public interface ProductoRepository extends JpaRepository<Producto, Integer> {
 
     /** Consulta base compartida por los metodos de listado. */
     String CONSULTA_BASE = "SELECT p FROM Producto p "
-            + "JOIN FETCH p.categoria "
+            + "JOIN FETCH p.categoria c "
             + "LEFT JOIN FETCH p.inventario ";
 
     /**
@@ -34,7 +34,8 @@ public interface ProductoRepository extends JpaRepository<Producto, Integer> {
      * @param texto texto a buscar sin distinguir mayusculas
      * @return productos que coinciden ordenados por nombre
      */
-    @Query(CONSULTA_BASE + "WHERE LOWER(p.nombre) LIKE LOWER(CONCAT('%', :texto, '%')) ORDER BY p.nombre")
+    @Query(CONSULTA_BASE + "WHERE LOWER(p.nombre) LIKE LOWER(CONCAT('%', :texto, '%')) "
+            + "OR LOWER(c.nombre) LIKE LOWER(CONCAT('%', :texto, '%')) ORDER BY p.nombre")
     List<Producto> buscarPorNombre(@Param("texto") String texto);
 
     /**
@@ -53,5 +54,22 @@ public interface ProductoRepository extends JpaRepository<Producto, Integer> {
      * @param idCategoria codigo de la categoria
      * @return cantidad de productos de la categoria
      */
+    /**
+     * Indica si ya existe un producto con el nombre dado, sin distinguir mayusculas.
+     *
+     * @param nombre nombre a verificar
+     * @return true si el nombre ya esta registrado
+     */
+    boolean existsByNombreIgnoreCase(String nombre);
+
+    /**
+     * Igual que {@link #existsByNombreIgnoreCase(String)} pero excluye el producto que se esta editando.
+     *
+     * @param nombre     nombre a verificar
+     * @param idProducto codigo del producto en edicion
+     * @return true si otro producto ya usa ese nombre
+     */
+    boolean existsByNombreIgnoreCaseAndIdProductoNot(String nombre, Integer idProducto);
+
     long countByCategoriaIdCategoria(Integer idCategoria);
 }

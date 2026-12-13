@@ -11,9 +11,9 @@
         </div>
         <div th:replace="~{fragmentos/plantilla :: mensajes}"></div>
 
-        <!-- Busqueda por nombre (peticion GET) -->
+        <!-- Busqueda por nombre o categoria (peticion GET) -->
         <form class="busqueda" method="get" th:action="@{/productos}">
-            <input type="text" name="buscar" placeholder="Buscar por nombre" th:value="${buscar}">
+            <input type="text" name="buscar" placeholder="Buscar por nombre o categoria" th:value="${buscar}">
             <button type="submit" class="boton secundario">Buscar</button>
             <a th:href="@{/productos}">Ver todos</a>
         </form>
@@ -51,6 +51,7 @@
                 </td>
                 <td class="acciones-tabla">
                     <a class="boton pequeno" th:href="@{/productos/{id}/editar(id=${producto.idProducto})}">Editar</a>
+                    <a class="boton pequeno secundario" th:href="@{/productos/{id}/movimientos(id=${producto.idProducto})}">Movimientos</a>
                     <!-- Eliminacion con peticion POST -->
                     <form method="post" th:action="@{/productos/{id}/eliminar(id=${producto.idProducto})}"
                           th:data-nombre="${producto.nombre}"

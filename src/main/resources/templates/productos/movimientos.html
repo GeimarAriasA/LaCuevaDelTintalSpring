@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/plantilla :: cabecera('Movimientos de inventario')}"></head>
+<body>
+<header th:replace="~{fragmentos/plantilla :: encabezado}"></header>
+<main class="contenido">
+    <section class="tarjeta">
+        <div class="titulo-seccion">
+            <h1>Entradas y salidas de inventario</h1>
+            <a class="boton secundario" th:href="@{/productos}">Volver a productos</a>
+        </div>
+        <div th:replace="~{fragmentos/plantilla :: mensajes}"></div>
+
+        <!-- Existencias actuales del producto -->
+        <div class="indicadores">
+            <div class="indicador">
+                <span class="numero" th:text="${producto.nombre}">Producto</span>
+                <span th:text="'Categoria: ' + ${producto.categoria.nombre}">Categoria</span>
+            </div>
+            <div class="indicador" th:classappend="${producto.tieneStockBajo()} ? 'alerta-indicador'">
+                <span class="numero" th:text="${producto.inventario.cantidadDisponible}">0</span>
+                <span>Existencias actuales</span>
+                <span class="etiqueta alerta-stock" th:if="${producto.tieneStockBajo()}">Stock bajo</span>
+            </div>
+            <div class="indicador">
+                <span class="numero" th:text="${producto.inventario.stockMinimo}">0</span>
+                <span>Stock minimo</span>
+            </div>
+        </div>
+
+        <!-- Registro de un movimiento (peticion POST); validado en el servidor -->
+        <form class="formulario" method="post" novalidate
+              th:action="@{/productos/{id}/movimientos(id=${producto.idProducto})}" th:object="${movimiento}">
+            <div class="campos">
+                <label>Tipo de movimiento *
+                    <select th:field="*{tipo}">
+                        <option value="">-- Seleccione --</option>
+                        <option value="ENTRADA">Entrada (compra o devolucion)</option>
+                        <option value="SALIDA">Salida (venta o consumo)</option>
+                    </select>
+                    <span class="error-campo" th:if="${#fields.hasErrors('tipo')}" th:errors="*{tipo}"></span>
+                </label>
+                <label>Cantidad *
+                    <input type="text" inputmode="numeric" th:field="*{cantidad}">
+                    <span class="error-campo" th:if="${#fields.hasErrors('cantidad')}" th:errors="*{cantidad}"></span>
+                </label>
+                <label class="ancho-completo">Observacion
+                    <input type="text" th:field="*{observacion}">
+                    <span class="error-campo" th:if="${#fields.hasErrors('observacion')}" th:errors="*{observacion}"></span>
+                </label>
+            </div>
+            <div class="acciones">
+                <button type="submit" class="boton">Registrar movimiento</button>
+            </div>
+        </form>
+    </section>
+
+    <!-- Historial de movimientos del producto -->
+    <section class="tarjeta">
+        <h2>Historial de movimientos</h2>
+        <table class="tabla" th:unless="${#lists.isEmpty(movimientos)}">
+            <thead>
+            <tr>
+                <th>Fecha</th>
+                <th>Tipo</th>
+                <th>Cantidad</th>
+                <th>Existencias resultantes</th>
+                <th>Observacion</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="m : ${movimientos}">
+                <td th:text="${m.fecha != null} ? ${#temporals.format(m.fecha, 'dd/MM/yyyy HH:mm')} : ''">01/01/2026</td>
+                <td>
+                    <span th:if="${m.tipo.name() == 'ENTRADA'}" class="etiqueta activo">Entrada</span>
+                    <span th:unless="${m.tipo.name() == 'ENTRADA'}" class="etiqueta inactivo">Salida</span>
+                </td>
+                <td th:text="${m.cantidad}">0</td>
+                <td th:text="${m.cantidadResultante}">0</td>
+                <td th:text="${m.observacion}">Observacion</td>
+            </tr>
+            </tbody>
+        </table>
+        <p th:if="${#lists.isEmpty(movimientos)}">Este producto aun no tiene movimientos registrados.</p>
+    </section>
+</main>
+<footer th:replace="~{fragmentos/plantilla :: pie}"></footer>
+</body>
+</html>

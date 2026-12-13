@@ -98,6 +98,10 @@ Las validaciones se ejecutan en el servidor con Bean Validation y se muestran de
 | Caracteres especiales | Nombre: solo letras (con tildes y n), numeros, espacios y `. , - ' & ( ) / %`; descripcion sin `< > { } $ # @ *` |
 | Numeros | Precio mayor que cero con maximo 8 enteros y 2 decimales; cantidad entera entre 0 y 99999; stock minimo entre 0 y 9999; letras en campos numericos son rechazadas |
 | Fechas | La fecha de actualizacion del inventario la registra MySQL automaticamente al crear o modificar y se muestra en formato `dd/MM/yyyy HH:mm` |
-| Reglas de negocio | Categorias sin nombres repetidos; no se elimina una categoria con productos; registros inexistentes devuelven 404 |
+| Reglas de negocio | Productos y categorias sin nombres repetidos; las salidas de inventario no pueden superar las existencias; no se elimina una categoria con productos; registros inexistentes devuelven 404 |
 
-Pruebas automatizadas (27): `ValidacionFormularioTest` (validaciones) y `ProductoServiceTest` (reglas de negocio). Se ejecutan con `mvn test`.
+### Entradas y salidas de inventario (HU-006)
+
+Desde el boton **Movimientos** de cada producto se registran entradas (compras o devoluciones) y salidas (ventas o consumo). Cada movimiento actualiza las existencias y queda guardado en la tabla `movimiento_inventario`, que la aplicacion crea automaticamente al iniciar (`schema.sql`).
+
+Pruebas automatizadas (33): `ValidacionFormularioTest` (validaciones), `ProductoServiceTest` y `MovimientoInventarioServiceTest` (reglas de negocio). Se ejecutan con `mvn test`.

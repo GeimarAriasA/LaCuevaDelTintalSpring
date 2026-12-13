@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
  * <p>{@link ControllerAdvice} centraliza el tratamiento de errores para no repetir
  * bloques try/catch en cada controlador.</p>
  */
-@ControllerAdvice(assignableTypes = {ProductoController.class, CategoriaController.class})
+@ControllerAdvice(assignableTypes = {ProductoController.class, CategoriaController.class, MovimientoController.class})
 public class ManejadorErrores {
 
     /**

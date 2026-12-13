@@ -33,7 +33,7 @@ public class ProductoService {
     }
 
     /**
-     * Lista los productos o los filtra por nombre si se envia un texto de busqueda.
+     * Lista los productos o los filtra por nombre o categoria si se envia un texto de busqueda.
      *
      * @param textoBusqueda texto a buscar; puede ser nulo o vacio
      * @return productos encontrados
@@ -71,12 +71,19 @@ public class ProductoService {
         if (formulario.getStockMinimo() > 9999) {
             throw new ReglaNegocioException("El stock minimo no puede superar 9999 unidades");
         }
+        String nombre = formulario.getNombre().trim();
+        boolean nombreRepetido = formulario.esEdicion()
+                ? productoRepository.existsByNombreIgnoreCaseAndIdProductoNot(nombre, formulario.getIdProducto())
+                : productoRepository.existsByNombreIgnoreCase(nombre);
+        if (nombreRepetido) {
+            throw new ReglaNegocioException("Ya existe un producto con el nombre " + nombre);
+        }
         Producto producto = formulario.esEdicion()
                 ? buscarProducto(formulario.getIdProducto())
                 : new Producto();
 
         producto.setCategoria(categoriaService.buscarCategoria(formulario.getIdCategoria()));
-        producto.setNombre(formulario.getNombre().trim());
+        producto.setNombre(nombre);
         producto.setDescripcion(formulario.getDescripcion());
         producto.setPrecioVenta(formulario.getPrecioVenta());
         producto.setEstado(formulario.isEstado());
