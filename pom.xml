@@ -27,6 +27,9 @@
     <properties>
         <java.version>21</java.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <!-- Clase principal: la usan Spring Boot y el boton Run de NetBeans -->
+        <start-class>com.cuevadeltintal.LaCuevaDelTintalApplication</start-class>
+        <exec.mainClass>com.cuevadeltintal.LaCuevaDelTintalApplication</exec.mainClass>
     </properties>
 
     <dependencies>
