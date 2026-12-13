@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/plantilla :: cabecera('Error')}"></head>
+<body>
+<header th:replace="~{fragmentos/plantilla :: encabezado}"></header>
+<main class="contenido">
+    <section class="tarjeta">
+        <!-- Spring Boot envia "status" y "error"; ManejadorErrores envia "codigo" y "mensaje" -->
+        <h1>Error <span th:text="${codigo ?: status}">500</span></h1>
+        <p th:text="${mensaje ?: error}">Ocurrio un error inesperado.</p>
+        <a class="boton" th:href="@{/}">Volver al inicio</a>
+    </section>
+</main>
+<footer th:replace="~{fragmentos/plantilla :: pie}"></footer>
+</body>
+</html>

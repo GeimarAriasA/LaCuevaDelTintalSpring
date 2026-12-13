@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/plantilla :: cabecera(${producto.esEdicion()} ? 'Editar producto' : 'Nuevo producto')}"></head>
+<body>
+<header th:replace="~{fragmentos/plantilla :: encabezado}"></header>
+<main class="contenido">
+    <section class="tarjeta">
+        <h1 th:text="${producto.esEdicion()} ? 'Editar producto' : 'Nuevo producto'">Producto</h1>
+        <div th:replace="~{fragmentos/plantilla :: mensajes}"></div>
+
+        <!-- th:object enlaza el formulario con el DTO ProductoFormulario -->
+        <form class="formulario" method="post" th:action="@{/productos/guardar}" th:object="${producto}">
+            <input type="hidden" th:field="*{idProducto}">
+            <div class="campos">
+                <label>Nombre *
+                    <input type="text" th:field="*{nombre}" maxlength="100">
+                    <span class="error-campo" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></span>
+                </label>
+                <label>Categoria *
+                    <select th:field="*{idCategoria}">
+                        <option value="">-- Seleccione --</option>
+                        <option th:each="categoria : ${categorias}" th:value="${categoria.idCategoria}"
+                                th:text="${categoria.nombre}">Categoria</option>
+                    </select>
+                    <span class="error-campo" th:if="${#fields.hasErrors('idCategoria')}" th:errors="*{idCategoria}"></span>
+                </label>
+                <label class="ancho-completo">Descripcion
+                    <input type="text" th:field="*{descripcion}" maxlength="255">
+                    <span class="error-campo" th:if="${#fields.hasErrors('descripcion')}" th:errors="*{descripcion}"></span>
+                </label>
+                <label>Precio de venta *
+                    <input type="number" step="50" min="0" th:field="*{precioVenta}">
+                    <span class="error-campo" th:if="${#fields.hasErrors('precioVenta')}" th:errors="*{precioVenta}"></span>
+                </label>
+                <label>Cantidad disponible *
+                    <input type="number" min="0" th:field="*{cantidadDisponible}">
+                    <span class="error-campo" th:if="${#fields.hasErrors('cantidadDisponible')}" th:errors="*{cantidadDisponible}"></span>
+                </label>
+                <label>Stock minimo *
+                    <input type="number" min="0" th:field="*{stockMinimo}">
+                    <span class="error-campo" th:if="${#fields.hasErrors('stockMinimo')}" th:errors="*{stockMinimo}"></span>
+                </label>
+                <label class="casilla">
+                    <input type="checkbox" th:field="*{estado}"> Producto activo
+                </label>
+            </div>
+            <div class="acciones">
+                <button type="submit" class="boton" th:text="${producto.esEdicion()} ? 'Actualizar' : 'Registrar'">Guardar</button>
+                <a th:href="@{/productos}">Cancelar</a>
+            </div>
+        </form>
+    </section>
+</main>
+<footer th:replace="~{fragmentos/plantilla :: pie}"></footer>
+</body>
+</html>

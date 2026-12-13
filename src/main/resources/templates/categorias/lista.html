@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/plantilla :: cabecera('Categorias')}"></head>
+<body>
+<header th:replace="~{fragmentos/plantilla :: encabezado}"></header>
+<main class="contenido">
+    <section class="tarjeta">
+        <div class="titulo-seccion">
+            <h1>Categorias</h1>
+            <a class="boton" th:href="@{/categorias/nueva}">+ Nueva categoria</a>
+        </div>
+        <div th:replace="~{fragmentos/plantilla :: mensajes}"></div>
+
+        <table class="tabla" th:unless="${#lists.isEmpty(categorias)}">
+            <thead>
+            <tr>
+                <th>Codigo</th>
+                <th>Nombre</th>
+                <th>Descripcion</th>
+                <th>Acciones</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="categoria : ${categorias}">
+                <td th:text="${categoria.idCategoria}">1</td>
+                <td th:text="${categoria.nombre}">Nombre</td>
+                <td th:text="${categoria.descripcion}">Descripcion</td>
+                <td class="acciones-tabla">
+                    <a class="boton pequeno" th:href="@{/categorias/{id}/editar(id=${categoria.idCategoria})}">Editar</a>
+                    <form method="post" th:action="@{/categorias/{id}/eliminar(id=${categoria.idCategoria})}"
+                          th:data-nombre="${categoria.nombre}"
+                          onsubmit="return confirm('Desea eliminar la categoria ' + this.dataset.nombre + '?');">
+                        <button type="submit" class="boton pequeno peligro">Eliminar</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+        <p th:if="${#lists.isEmpty(categorias)}">No hay categorias registradas.</p>
+    </section>
+</main>
+<footer th:replace="~{fragmentos/plantilla :: pie}"></footer>
+</body>
+</html>

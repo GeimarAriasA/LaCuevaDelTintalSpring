@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<!--
+    Fragmentos reutilizables de Thymeleaf (encabezado, mensajes y pie de pagina).
+    Cada vista los incluye con th:replace para no repetir el mismo HTML.
+-->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="cabecera(titulo)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${titulo} + ' | La Cueva del Tintal'">La Cueva del Tintal</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+<body>
+
+<header th:fragment="encabezado" class="encabezado">
+    <a class="marca" th:href="@{/}">La Cueva del Tintal</a>
+    <nav>
+        <a th:href="@{/productos}">Productos</a>
+        <a th:href="@{/categorias}">Categorias</a>
+        <a th:href="@{/api/productos}" target="_blank">API REST</a>
+    </nav>
+</header>
+
+<!-- Mensajes de exito o error enviados por los controladores -->
+<div th:fragment="mensajes">
+    <div class="alerta exito" th:if="${mensajeExito}" th:text="${mensajeExito}"></div>
+    <div class="alerta error" th:if="${mensajeError}" th:text="${mensajeError}"></div>
+</div>
+
+<footer th:fragment="pie" class="pie">
+    Sistema de Informacion para Bar y Servicios de Licor La Cueva del Tintal &middot;
+    SENA ADSO &middot; Spring Boot &middot; <span th:text="${#dates.year(#dates.createNow())}">2026</span>
+</footer>
+
+</body>
+</html>

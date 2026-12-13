@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/plantilla :: cabecera('Productos')}"></head>
+<body>
+<header th:replace="~{fragmentos/plantilla :: encabezado}"></header>
+<main class="contenido">
+    <section class="tarjeta">
+        <div class="titulo-seccion">
+            <h1>Productos</h1>
+            <a class="boton" th:href="@{/productos/nuevo}">+ Nuevo producto</a>
+        </div>
+        <div th:replace="~{fragmentos/plantilla :: mensajes}"></div>
+
+        <!-- Busqueda por nombre (peticion GET) -->
+        <form class="busqueda" method="get" th:action="@{/productos}">
+            <input type="text" name="buscar" placeholder="Buscar por nombre" th:value="${buscar}">
+            <button type="submit" class="boton secundario">Buscar</button>
+            <a th:href="@{/productos}">Ver todos</a>
+        </form>
+
+        <table class="tabla" th:unless="${#lists.isEmpty(productos)}">
+            <thead>
+            <tr>
+                <th>Codigo</th>
+                <th>Nombre</th>
+                <th>Categoria</th>
+                <th>Precio venta</th>
+                <th>Cantidad</th>
+                <th>Stock minimo</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="producto : ${productos}" th:classappend="${producto.tieneStockBajo()} ? 'stock-bajo'">
+                <td th:text="${producto.idProducto}">1</td>
+                <td>
+                    <span th:text="${producto.nombre}">Nombre</span>
+                    <span class="etiqueta alerta-stock" th:if="${producto.tieneStockBajo()}">Stock bajo</span>
+                </td>
+                <td th:text="${producto.categoria.nombre}">Categoria</td>
+                <td th:text="'$ ' + ${#numbers.formatDecimal(producto.precioVenta, 1, 'POINT', 0, 'COMMA')}">$ 0</td>
+                <td th:text="${producto.inventario?.cantidadDisponible}">0</td>
+                <td th:text="${producto.inventario?.stockMinimo}">0</td>
+                <td>
+                    <span th:if="${producto.estado}" class="etiqueta activo">Activo</span>
+                    <span th:unless="${producto.estado}" class="etiqueta inactivo">Inactivo</span>
+                </td>
+                <td class="acciones-tabla">
+                    <a class="boton pequeno" th:href="@{/productos/{id}/editar(id=${producto.idProducto})}">Editar</a>
+                    <!-- Eliminacion con peticion POST -->
+                    <form method="post" th:action="@{/productos/{id}/eliminar(id=${producto.idProducto})}"
+                          th:data-nombre="${producto.nombre}"
+                          onsubmit="return confirm('Desea eliminar el producto ' + this.dataset.nombre + '?');">
+                        <button type="submit" class="boton pequeno peligro">Eliminar</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+        <p th:if="${#lists.isEmpty(productos)}">No se encontraron productos.</p>
+        <p class="total">Total de productos: <span th:text="${#lists.size(productos)}">0</span></p>
+    </section>
+</main>
+<footer th:replace="~{fragmentos/plantilla :: pie}"></footer>
+</body>
+</html>

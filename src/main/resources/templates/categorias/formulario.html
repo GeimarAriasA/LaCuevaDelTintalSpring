@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/plantilla :: cabecera(${categoria.idCategoria != null} ? 'Editar categoria' : 'Nueva categoria')}"></head>
+<body>
+<header th:replace="~{fragmentos/plantilla :: encabezado}"></header>
+<main class="contenido">
+    <section class="tarjeta">
+        <h1 th:text="${categoria.idCategoria != null} ? 'Editar categoria' : 'Nueva categoria'">Categoria</h1>
+        <div th:replace="~{fragmentos/plantilla :: mensajes}"></div>
+
+        <form class="formulario" method="post" th:action="@{/categorias/guardar}" th:object="${categoria}">
+            <input type="hidden" th:field="*{idCategoria}">
+            <div class="campos">
+                <label>Nombre *
+                    <input type="text" th:field="*{nombre}" maxlength="100">
+                    <span class="error-campo" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></span>
+                </label>
+                <label>Descripcion
+                    <input type="text" th:field="*{descripcion}" maxlength="255">
+                    <span class="error-campo" th:if="${#fields.hasErrors('descripcion')}" th:errors="*{descripcion}"></span>
+                </label>
+            </div>
+            <div class="acciones">
+                <button type="submit" class="boton" th:text="${categoria.idCategoria != null} ? 'Actualizar' : 'Registrar'">Guardar</button>
+                <a th:href="@{/categorias}">Cancelar</a>
+            </div>
+        </form>
+    </section>
+</main>
+<footer th:replace="~{fragmentos/plantilla :: pie}"></footer>
+</body>
+</html>

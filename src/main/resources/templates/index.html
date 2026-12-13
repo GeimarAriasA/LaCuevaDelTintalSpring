@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/plantilla :: cabecera('Inicio')}"></head>
+<body>
+<header th:replace="~{fragmentos/plantilla :: encabezado}"></header>
+<main class="contenido">
+    <section class="tarjeta">
+        <h1>Bienvenido al sistema de La Cueva del Tintal</h1>
+        <p>Modulo de productos, categorias e inventario desarrollado con Spring Boot,
+            Spring MVC, Spring Data JPA y Thymeleaf.</p>
+
+        <!-- Indicadores calculados por InicioController -->
+        <div class="indicadores">
+            <div class="indicador">
+                <span class="numero" th:text="${totalProductos}">0</span>
+                <span>Productos registrados</span>
+            </div>
+            <div class="indicador">
+                <span class="numero" th:text="${totalCategorias}">0</span>
+                <span>Categorias</span>
+            </div>
+            <div class="indicador alerta-indicador">
+                <span class="numero" th:text="${#lists.size(productosStockBajo)}">0</span>
+                <span>Con stock bajo</span>
+            </div>
+        </div>
+
+        <h2>Productos que requieren reabastecimiento</h2>
+        <p th:if="${#lists.isEmpty(productosStockBajo)}">Todos los productos tienen stock suficiente.</p>
+        <ul th:unless="${#lists.isEmpty(productosStockBajo)}">
+            <li th:each="producto : ${productosStockBajo}">
+                <strong th:text="${producto.nombre}">Producto</strong>:
+                <span th:text="${producto.inventario.cantidadDisponible}">0</span> unidades
+                (minimo <span th:text="${producto.inventario.stockMinimo}">0</span>)
+            </li>
+        </ul>
+
+        <div class="acciones-inicio">
+            <a class="boton" th:href="@{/productos}">Gestionar productos</a>
+            <a class="boton secundario" th:href="@{/categorias}">Gestionar categorias</a>
+        </div>
+    </section>
+</main>
+<footer th:replace="~{fragmentos/plantilla :: pie}"></footer>
+</body>
+</html>
