@@ -9,11 +9,12 @@
         <div th:replace="~{fragmentos/plantilla :: mensajes}"></div>
 
         <!-- th:object enlaza el formulario con el DTO ProductoFormulario -->
-        <form class="formulario" method="post" th:action="@{/productos/guardar}" th:object="${producto}">
+        <!-- novalidate: las validaciones se ejecutan en el servidor con Bean Validation -->
+        <form class="formulario" method="post" novalidate th:action="@{/productos/guardar}" th:object="${producto}">
             <input type="hidden" th:field="*{idProducto}">
             <div class="campos">
                 <label>Nombre *
-                    <input type="text" th:field="*{nombre}" maxlength="100">
+                    <input type="text" th:field="*{nombre}">
                     <span class="error-campo" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></span>
                 </label>
                 <label>Categoria *
@@ -25,19 +26,19 @@
                     <span class="error-campo" th:if="${#fields.hasErrors('idCategoria')}" th:errors="*{idCategoria}"></span>
                 </label>
                 <label class="ancho-completo">Descripcion
-                    <input type="text" th:field="*{descripcion}" maxlength="255">
+                    <input type="text" th:field="*{descripcion}">
                     <span class="error-campo" th:if="${#fields.hasErrors('descripcion')}" th:errors="*{descripcion}"></span>
                 </label>
                 <label>Precio de venta *
-                    <input type="number" step="50" min="0" th:field="*{precioVenta}">
+                    <input type="text" inputmode="decimal" th:field="*{precioVenta}">
                     <span class="error-campo" th:if="${#fields.hasErrors('precioVenta')}" th:errors="*{precioVenta}"></span>
                 </label>
                 <label>Cantidad disponible *
-                    <input type="number" min="0" th:field="*{cantidadDisponible}">
+                    <input type="text" inputmode="numeric" th:field="*{cantidadDisponible}">
                     <span class="error-campo" th:if="${#fields.hasErrors('cantidadDisponible')}" th:errors="*{cantidadDisponible}"></span>
                 </label>
                 <label>Stock minimo *
-                    <input type="number" min="0" th:field="*{stockMinimo}">
+                    <input type="text" inputmode="numeric" th:field="*{stockMinimo}">
                     <span class="error-campo" th:if="${#fields.hasErrors('stockMinimo')}" th:errors="*{stockMinimo}"></span>
                 </label>
                 <label class="casilla">

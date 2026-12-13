@@ -86,3 +86,18 @@ Relaciones mapeadas con JPA: `Categoria 1:N Producto` (`@ManyToOne`) y `Producto
 5. Abra `http://localhost:8080/` en el navegador.
 
 Pruebas unitarias: clic derecho > **Test** o `mvn test`.
+
+## Validaciones y pruebas (GA7-220501096-AA3-EV02)
+
+Las validaciones se ejecutan en el servidor con Bean Validation y se muestran debajo de cada campo:
+
+| Tipo | Regla |
+|------|-------|
+| Textos | Nombre obligatorio, sin solo espacios |
+| Longitudes | Nombre entre 3 y 100 caracteres; descripcion maximo 255 |
+| Caracteres especiales | Nombre: solo letras (con tildes y n), numeros, espacios y `. , - ' & ( ) / %`; descripcion sin `< > { } $ # @ *` |
+| Numeros | Precio mayor que cero con maximo 8 enteros y 2 decimales; cantidad entera entre 0 y 99999; stock minimo entre 0 y 9999; letras en campos numericos son rechazadas |
+| Fechas | La fecha de actualizacion del inventario la registra MySQL automaticamente al crear o modificar y se muestra en formato `dd/MM/yyyy HH:mm` |
+| Reglas de negocio | Categorias sin nombres repetidos; no se elimina una categoria con productos; registros inexistentes devuelven 404 |
+
+Pruebas automatizadas (27): `ValidacionFormularioTest` (validaciones) y `ProductoServiceTest` (reglas de negocio). Se ejecutan con `mvn test`.

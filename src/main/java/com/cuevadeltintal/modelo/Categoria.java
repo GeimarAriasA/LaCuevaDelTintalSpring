@@ -1,5 +1,6 @@
 package com.cuevadeltintal.modelo;
 
+import com.cuevadeltintal.dto.ProductoFormulario;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -7,6 +8,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 /**
@@ -28,12 +30,16 @@ public class Categoria {
 
     /** Nombre unico de la categoria. */
     @NotBlank(message = "El nombre de la categoria es obligatorio")
-    @Size(max = 100, message = "El nombre no puede superar 100 caracteres")
+    @Size(min = 3, max = 100, message = "El nombre debe tener entre 3 y 100 caracteres")
+    @Pattern(regexp = ProductoFormulario.PATRON_NOMBRE,
+            message = "El nombre solo admite letras, numeros, espacios y los signos . , - ' & ( ) / %")
     @Column(name = "nombre", nullable = false, unique = true, length = 100)
     private String nombre;
 
     /** Descripcion opcional de la categoria. */
     @Size(max = 255, message = "La descripcion no puede superar 255 caracteres")
+    @Pattern(regexp = ProductoFormulario.PATRON_TEXTO_LIBRE,
+            message = "La descripcion no admite los caracteres < > { } $ # @ *")
     @Column(name = "descripcion", length = 255)
     private String descripcion;
 

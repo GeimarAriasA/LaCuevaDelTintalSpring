@@ -8,15 +8,16 @@
         <h1 th:text="${categoria.idCategoria != null} ? 'Editar categoria' : 'Nueva categoria'">Categoria</h1>
         <div th:replace="~{fragmentos/plantilla :: mensajes}"></div>
 
-        <form class="formulario" method="post" th:action="@{/categorias/guardar}" th:object="${categoria}">
+        <!-- novalidate: las validaciones se ejecutan en el servidor con Bean Validation -->
+        <form class="formulario" method="post" novalidate th:action="@{/categorias/guardar}" th:object="${categoria}">
             <input type="hidden" th:field="*{idCategoria}">
             <div class="campos">
                 <label>Nombre *
-                    <input type="text" th:field="*{nombre}" maxlength="100">
+                    <input type="text" th:field="*{nombre}">
                     <span class="error-campo" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></span>
                 </label>
                 <label>Descripcion
-                    <input type="text" th:field="*{descripcion}" maxlength="255">
+                    <input type="text" th:field="*{descripcion}">
                     <span class="error-campo" th:if="${#fields.hasErrors('descripcion')}" th:errors="*{descripcion}"></span>
                 </label>
             </div>

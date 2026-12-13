@@ -27,6 +27,7 @@
                 <th>Precio venta</th>
                 <th>Cantidad</th>
                 <th>Stock minimo</th>
+                <th>Ultima actualizacion</th>
                 <th>Estado</th>
                 <th>Acciones</th>
             </tr>
@@ -42,6 +43,8 @@
                 <td th:text="'$ ' + ${#numbers.formatDecimal(producto.precioVenta, 1, 'POINT', 0, 'COMMA')}">$ 0</td>
                 <td th:text="${producto.inventario?.cantidadDisponible}">0</td>
                 <td th:text="${producto.inventario?.stockMinimo}">0</td>
+                <!-- Fecha registrada automaticamente por MySQL al crear o modificar el inventario -->
+                <td th:text="${producto.inventario?.fechaActualizacion != null} ? ${#temporals.format(producto.inventario.fechaActualizacion, 'dd/MM/yyyy HH:mm')} : ''">01/01/2026</td>
                 <td>
                     <span th:if="${producto.estado}" class="etiqueta activo">Activo</span>
                     <span th:unless="${producto.estado}" class="etiqueta inactivo">Inactivo</span>
