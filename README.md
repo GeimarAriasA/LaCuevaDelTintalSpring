@@ -53,7 +53,7 @@ Relaciones mapeadas con JPA: `Categoria 1:N Producto` (`@ManyToOne`) y `Producto
 - Registrar, consultar, actualizar y eliminar categorias.
 - Reglas de negocio: nombre de categoria unico, no eliminar categorias con productos, alerta de stock bajo.
 - Tablero de inicio con indicadores y productos por reabastecer.
-- API REST de consulta: `GET /api/productos`, `GET /api/productos?buscar=texto`, `GET /api/productos/{id}`.
+- Exportar productos (enlace del menú, API REST de consulta): `GET /api/productos`, `GET /api/productos?buscar=texto`, `GET /api/productos/{id}`.
 
 ## Rutas web
 
