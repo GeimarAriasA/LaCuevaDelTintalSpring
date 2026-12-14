@@ -52,15 +52,32 @@ public class MovimientoInventarioService {
     @Transactional
     public MovimientoInventario registrarMovimiento(Integer idProducto, MovimientoFormulario formulario) {
         Producto producto = productoService.buscarProducto(idProducto);
+        String observacion = formulario.getObservacion() == null ? null : formulario.getObservacion().trim();
+        return registrar(producto, formulario.getTipo(), formulario.getCantidad(), observacion);
+    }
+
+    /**
+     * Aplica una entrada o salida a las existencias de un producto y guarda el movimiento.
+     * Tambien la usan las compras (entradas) y las ventas (salidas).
+     *
+     * @param producto    producto con su inventario cargado
+     * @param tipo        entrada o salida
+     * @param cantidad    unidades que entran o salen
+     * @param observacion detalle opcional, por ejemplo "Venta #3"
+     * @return movimiento guardado
+     * @throws ReglaNegocioException si la salida supera las existencias o la entrada el maximo
+     */
+    @Transactional
+    public MovimientoInventario registrar(Producto producto, TipoMovimiento tipo, int cantidad,
+            String observacion) {
         Inventario inventario = producto.getInventario();
         int disponible = inventario.getCantidadDisponible();
-        int cantidad = formulario.getCantidad();
 
         int resultante;
-        if (formulario.getTipo() == TipoMovimiento.SALIDA) {
+        if (tipo == TipoMovimiento.SALIDA) {
             if (cantidad > disponible) {
-                throw new ReglaNegocioException("No hay existencias suficientes: solo hay "
-                        + disponible + " unidades disponibles");
+                throw new ReglaNegocioException("No hay existencias suficientes de " + producto.getNombre()
+                        + ": solo hay " + disponible + " unidades disponibles");
             }
             resultante = disponible - cantidad;
         } else {
@@ -72,8 +89,7 @@ public class MovimientoInventarioService {
         }
 
         inventario.setCantidadDisponible(resultante);
-        String observacion = formulario.getObservacion() == null ? null : formulario.getObservacion().trim();
         return movimientoRepository.save(new MovimientoInventario(
-                producto, formulario.getTipo(), cantidad, resultante, observacion));
+                producto, tipo, cantidad, resultante, observacion));
     }
 }

@@ -9,7 +9,12 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import com.cuevadeltintal.excepcion.AutenticacionException;
+import com.cuevadeltintal.excepcion.DatosInvalidosException;
 
 /**
  * Manejador de errores de la API REST.
@@ -17,7 +22,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
  * <p>Devuelve los errores en JSON con un mensaje claro para que el frontend en
  * React los muestre al usuario: {@code {"mensaje": "...", "errores": {campo: mensaje}}}.</p>
  */
-@RestControllerAdvice(assignableTypes = {ProductoRestController.class, CategoriaRestController.class})
+@RestControllerAdvice(annotations = RestController.class)
 public class ManejadorErroresApi {
 
     /**
@@ -60,7 +65,7 @@ public class ManejadorErroresApi {
     }
 
     /**
-     * 404: el producto o la categoria no existe.
+     * 404: el recurso solicitado no existe.
      *
      * @param excepcion recurso no encontrado
      * @return mensaje de error
@@ -69,5 +74,52 @@ public class ManejadorErroresApi {
     @ResponseStatus(HttpStatus.NOT_FOUND)
     public Map<String, Object> manejarNoEncontrado(RecursoNoEncontradoException excepcion) {
         return Map.of("mensaje", excepcion.getMessage());
+    }
+    /**
+     * 400: datos invalidos segun la operacion (rango de fechas invertido, precio faltante...).
+     *
+     * @param excepcion dato invalido
+     * @return mensaje de error
+     */
+    @ExceptionHandler(DatosInvalidosException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public Map<String, Object> manejarDatosInvalidos(DatosInvalidosException excepcion) {
+        return Map.of("mensaje", excepcion.getMessage());
+    }
+
+    /**
+     * 400: un parametro de la URL tiene un formato incorrecto (por ejemplo, una fecha que no es AAAA-MM-DD).
+     *
+     * @param excepcion parametro con tipo incorrecto
+     * @return mensaje de error
+     */
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public Map<String, Object> manejarParametroInvalido(MethodArgumentTypeMismatchException excepcion) {
+        return Map.of("mensaje", "El parametro '" + excepcion.getName() + "' no tiene un formato valido");
+    }
+
+    /**
+     * 400: falta un parametro obligatorio de la URL.
+     *
+     * @param excepcion parametro faltante
+     * @return mensaje de error
+     */
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public Map<String, Object> manejarParametroFaltante(MissingServletRequestParameterException excepcion) {
+        return Map.of("mensaje", "Falta el parametro obligatorio '" + excepcion.getParameterName() + "'");
+    }
+
+    /**
+     * 401: credenciales incorrectas o cuenta desactivada.
+     *
+     * @param excepcion error de autenticacion
+     * @return mensaje de error
+     */
+    @ExceptionHandler(AutenticacionException.class)
+    @ResponseStatus(HttpStatus.UNAUTHORIZED)
+    public Map<String, Object> manejarAutenticacion(AutenticacionException excepcion) {
+        return Map.of("exito", false, "mensaje", excepcion.getMessage());
     }
 }

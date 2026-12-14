@@ -1,0 +1,1124 @@
+{
+  "info": {
+    "name": "La Cueva del Tintal - Servicios web del proyecto (AA5-EV03)",
+    "description": "Pruebas de los servicios REST del proyecto. Ejecutar en orden con Run collection. Requiere la app en http://localhost:8080.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Sufijo unico para poder ejecutar la coleccion varias veces sin datos repetidos",
+          "if (!pm.collectionVariables.get('sufijo')) { pm.collectionVariables.set('sufijo', String(Date.now()).slice(-7)); }"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "sufijo",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Login administrador correcto",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Codigo HTTP 200 OK', () => pm.response.to.have.status(200));",
+              "const j = pm.response.json();",
+              "pm.test('Autenticacion satisfactoria con rol y permisos', () => {",
+              "  pm.expect(j.mensaje).to.eql('Autenticacion satisfactoria');",
+              "  pm.expect(j.usuario.rol).to.eql('Administrador');",
+              "  pm.expect(j.usuario.permisos).to.include('VENTAS');",
+              "});",
+              "pm.collectionVariables.set('idAdmin', j.usuario.idUsuario);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/usuarios/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "usuarios",
+            "login"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"correo\": \"admin@cuevatintal.com\",\n  \"contrasena\": \"Admin2026\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "02 Login contrasena incorrecta",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Codigo HTTP 401 Unauthorized', () => pm.response.to.have.status(401));",
+              "pm.test('Error en la autenticacion', () => pm.expect(pm.response.json().mensaje).to.include('Error en la autenticacion'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/usuarios/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "usuarios",
+            "login"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"correo\": \"admin@cuevatintal.com\",\n  \"contrasena\": \"Incorrecta1\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "03 Crear usuario cajero",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Codigo HTTP 201 Created', () => pm.response.to.have.status(201));",
+              "const j = pm.response.json();",
+              "pm.test('Rol Cajero y sin contrasena en la respuesta', () => {",
+              "  pm.expect(j.rol).to.eql('Cajero');",
+              "  pm.expect(j).to.not.have.property('contrasena');",
+              "});",
+              "pm.collectionVariables.set('idCajero', j.idUsuario);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/usuarios",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "usuarios"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Laura Gomez\",\n  \"correo\": \"cajero{{sufijo}}@cuevatintal.com\",\n  \"contrasena\": \"Cajera2026\",\n  \"idRol\": 2\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "04 Crear usuario con correo repetido",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Codigo HTTP 409 Conflict', () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/usuarios",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "usuarios"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Laura Gomez\",\n  \"correo\": \"cajero{{sufijo}}@cuevatintal.com\",\n  \"contrasena\": \"Cajera2026\",\n  \"idRol\": 2\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "05 Listar roles y permisos",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Codigo HTTP 200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Administrador tiene los 8 permisos', () => pm.expect(pm.response.json()[0].permisos.length).to.eql(8));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/roles",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "roles"
+          ]
+        }
+      }
+    },
+    {
+      "name": "06 Asignar permisos al rol Mesero",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Codigo HTTP 200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Mesero queda con VENTAS y CLIENTES', () => pm.expect(pm.response.json().permisos.map(p => p.nombre)).to.eql(['VENTAS', 'CLIENTES']));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/roles/3/permisos",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "roles",
+            "3",
+            "permisos"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"permisos\": [\n    4,\n    5\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "07 Registrar proveedor",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Codigo HTTP 201 Created', () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('idProveedor', pm.response.json().idProveedor);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/proveedores",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "proveedores"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Distribuidora Licores del Sur\",\n  \"identificacion\": \"900{{sufijo}}\",\n  \"telefono\": \"601 555 1234\",\n  \"correo\": \"ventas@licoresdelsur.com\",\n  \"direccion\": \"Calle 10 # 5-20\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "08 Registrar proveedor con datos invalidos",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Codigo HTTP 400 Bad Request', () => pm.response.to.have.status(400));",
+              "pm.test('Indica los campos con error', () => pm.expect(pm.response.json().errores).to.have.property('nombre'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/proveedores",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "proveedores"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"\",\n  \"identificacion\": \"ABC\",\n  \"correo\": \"no-es-correo\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "09 Actualizar proveedor",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Codigo HTTP 200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Nombre actualizado', () => pm.expect(pm.response.json().nombre).to.eql('Distribuidora Licores del Sur SAS'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/proveedores/{{idProveedor}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "proveedores",
+            "{{idProveedor}}"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Distribuidora Licores del Sur SAS\",\n  \"identificacion\": \"900{{sufijo}}\",\n  \"telefono\": \"601 555 9999\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "10 Registrar cliente",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Codigo HTTP 201 Created', () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('idCliente', pm.response.json().idCliente);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/clientes",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "clientes"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Carlos Ruiz\",\n  \"identificacion\": \"10{{sufijo}}\",\n  \"telefono\": \"3001234567\",\n  \"correo\": \"carlos@correo.com\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "11 Registrar cliente con identificacion repetida",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Codigo HTTP 409 Conflict', () => pm.response.to.have.status(409));",
+              "pm.test('Mensaje de duplicado', () => pm.expect(pm.response.json().mensaje).to.include('Ya existe un cliente'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/clientes",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "clientes"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Carlos Ruiz\",\n  \"identificacion\": \"10{{sufijo}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "12 Consultar productos",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Codigo HTTP 200 OK', () => pm.response.to.have.status(200));",
+              "const activo = pm.response.json().find(p => p.activo && p.cantidadDisponible > 0);",
+              "pm.test('Hay un producto activo con existencias', () => pm.expect(activo).to.not.be.undefined);",
+              "pm.collectionVariables.set('idProducto', activo.idProducto);",
+              "pm.collectionVariables.set('precioVenta', activo.precioVenta);",
+              "pm.collectionVariables.set('stockInicial', activo.cantidadDisponible);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/productos",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "productos"
+          ]
+        }
+      }
+    },
+    {
+      "name": "13 Registrar compra",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Codigo HTTP 201 Created', () => pm.response.to.have.status(201));",
+              "const j = pm.response.json();",
+              "pm.test('Total calculado: 10 x 1500 = 15000', () => pm.expect(j.total).to.eql(15000));",
+              "pm.collectionVariables.set('idCompra', j.idCompra);",
+              "pm.collectionVariables.set('fecha', j.fecha.substring(0, 10));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/compras",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "compras"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"idProveedor\": {{idProveedor}},\n  \"idUsuario\": {{idAdmin}},\n  \"productos\": [\n    {\n      \"idProducto\": {{idProducto}},\n      \"cantidad\": 10,\n      \"precioUnitario\": 1500\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "14 Historial de compras por proveedor y fecha",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Codigo HTTP 200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Aparece la compra registrada', () => pm.expect(pm.response.json().map(c => c.idCompra)).to.include(pm.collectionVariables.get('idCompra')));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/compras?desde={{fecha}}&hasta={{fecha}}&idProveedor={{idProveedor}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "compras"
+          ],
+          "query": [
+            {
+              "key": "desde",
+              "value": "{{fecha}}"
+            },
+            {
+              "key": "hasta",
+              "value": "{{fecha}}"
+            },
+            {
+              "key": "idProveedor",
+              "value": "{{idProveedor}}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "15 Inventario sumo las unidades compradas",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Codigo HTTP 200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Existencias = inicial + 10', () => pm.expect(pm.response.json().cantidadDisponible).to.eql(Number(pm.collectionVariables.get('stockInicial')) + 10));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/productos/{{idProducto}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "productos",
+            "{{idProducto}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "16 Registrar venta",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Codigo HTTP 201 Created', () => pm.response.to.have.status(201));",
+              "const j = pm.response.json();",
+              "pm.test('Total = 2 x precio de venta', () => pm.expect(j.total).to.eql(2 * Number(pm.collectionVariables.get('precioVenta'))));",
+              "pm.collectionVariables.set('idVenta', j.idVenta);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/ventas",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "ventas"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"idCliente\": {{idCliente}},\n  \"idUsuario\": {{idCajero}},\n  \"productos\": [\n    {\n      \"idProducto\": {{idProducto}},\n      \"cantidad\": 2\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "17 Venta sin existencias suficientes",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Codigo HTTP 409 Conflict', () => pm.response.to.have.status(409));",
+              "pm.test('Mensaje de existencias', () => pm.expect(pm.response.json().mensaje).to.include('No hay existencias suficientes'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/ventas",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "ventas"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"idUsuario\": {{idCajero}},\n  \"productos\": [\n    {\n      \"idProducto\": {{idProducto}},\n      \"cantidad\": 9999\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "18 Consultar ventas por fecha",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Codigo HTTP 200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Aparece la venta registrada', () => pm.expect(pm.response.json().map(v => v.idVenta)).to.include(pm.collectionVariables.get('idVenta')));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/ventas?desde={{fecha}}&hasta={{fecha}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "ventas"
+          ],
+          "query": [
+            {
+              "key": "desde",
+              "value": "{{fecha}}"
+            },
+            {
+              "key": "hasta",
+              "value": "{{fecha}}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "19 Consultar detalle de venta",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Codigo HTTP 200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Detalle con producto, cantidad y precio', () => { const d = pm.response.json().productos[0]; pm.expect(d.cantidad).to.eql(2); pm.expect(d).to.have.property('precioUnitario'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/ventas/{{idVenta}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "ventas",
+            "{{idVenta}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "20 Reporte de ventas",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Codigo HTTP 200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Cantidad de ventas e ingresos', () => { const j = pm.response.json(); pm.expect(j.cantidadVentas).to.be.at.least(1); pm.expect(j.totalIngresos).to.be.above(0); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/reportes/ventas?desde={{fecha}}&hasta={{fecha}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "reportes",
+            "ventas"
+          ],
+          "query": [
+            {
+              "key": "desde",
+              "value": "{{fecha}}"
+            },
+            {
+              "key": "hasta",
+              "value": "{{fecha}}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "21 Reporte de ventas con rango invertido",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Codigo HTTP 400 Bad Request', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/reportes/ventas?desde=2026-12-31&hasta=2026-12-01",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "reportes",
+            "ventas"
+          ],
+          "query": [
+            {
+              "key": "desde",
+              "value": "2026-12-31"
+            },
+            {
+              "key": "hasta",
+              "value": "2026-12-01"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "22 Reporte de inventario",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Codigo HTTP 200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Incluye totales y productos', () => { const j = pm.response.json(); pm.expect(j.totalProductos).to.eql(j.productos.length); pm.expect(j).to.have.property('productosConStockBajo'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/reportes/inventario",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "reportes",
+            "inventario"
+          ]
+        }
+      }
+    },
+    {
+      "name": "23 Alertas de stock bajo",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Codigo HTTP 200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Solo productos con stock bajo', () => pm.response.json().forEach(p => pm.expect(p.stockBajo).to.eql(true)));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/inventario/alertas",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "inventario",
+            "alertas"
+          ]
+        }
+      }
+    },
+    {
+      "name": "24 Desactivar usuario cajero",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Codigo HTTP 200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Queda inactivo', () => pm.expect(pm.response.json().activo).to.eql(false));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/usuarios/{{idCajero}}/estado?activo=false",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "usuarios",
+            "{{idCajero}}",
+            "estado"
+          ],
+          "query": [
+            {
+              "key": "activo",
+              "value": "false"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "25 Login de usuario desactivado",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Codigo HTTP 401 Unauthorized', () => pm.response.to.have.status(401));",
+              "pm.test('Cuenta desactivada', () => pm.expect(pm.response.json().mensaje).to.include('desactivada'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/usuarios/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "usuarios",
+            "login"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"correo\": \"cajero{{sufijo}}@cuevatintal.com\",\n  \"contrasena\": \"Cajera2026\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "26 Eliminar proveedor con compras",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Codigo HTTP 409 Conflict', () => pm.response.to.have.status(409));",
+              "pm.test('Se conserva el historial', () => pm.expect(pm.response.json().mensaje).to.include('tiene compras'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/proveedores/{{idProveedor}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "proveedores",
+            "{{idProveedor}}"
+          ]
+        }
+      }
+    }
+  ]
+}

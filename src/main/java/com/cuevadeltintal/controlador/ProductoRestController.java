@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 /**
  * API REST del modulo de productos (ruta {@code /api/productos}).
@@ -29,6 +30,7 @@ import org.springframework.web.bind.annotation.RestController;
  * servicios y validaciones de la aplicacion web, por lo que las reglas de negocio
  * se aplican igual en ambas interfaces.</p>
  */
+@Tag(name = "Productos", description = "Registrar, consultar, actualizar, desactivar productos y movimientos de inventario (HU-001 a HU-006)")
 @RestController
 @RequestMapping("/api/productos")
 public class ProductoRestController {

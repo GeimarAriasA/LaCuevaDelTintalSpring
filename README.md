@@ -13,6 +13,17 @@ Es la evolucion de las evidencias anteriores:
 | AA2-EV01 | Java Swing + JDBC (DAO) | [LaCuevaDelTintal](https://github.com/GeimarAriasA/LaCuevaDelTintal) |
 | AA2-EV02 | Servlets + JSP + JDBC | [LaCuevaDelTintalWeb](https://github.com/GeimarAriasA/LaCuevaDelTintalWeb) |
 | **AA3-EV01** | **Spring Boot + Spring MVC + Spring Data JPA (Hibernate) + Thymeleaf** | este repositorio |
+| **AA5-EV03** | **API REST de todos los modulos del proyecto + Swagger (OpenAPI 3)** | este repositorio |
+
+## Servicios web del proyecto (AA5-EV03)
+
+La API REST cubre las 18 historias de usuario: productos, inventario, compras, ventas, clientes,
+proveedores, reportes, usuarios, roles y permisos.
+
+- Documentacion de cada servicio: [DOCUMENTACION_API.md](DOCUMENTACION_API.md)
+- Documentacion interactiva: `http://localhost:8080/swagger-ui.html`
+- Pruebas en Postman: `postman/LaCuevaDelTintal_ServiciosWeb.postman_collection.json` (26 peticiones, 48 validaciones)
+- Usuario inicial: `admin@cuevatintal.com` / `Admin2026`
 
 ## Frameworks utilizados
 

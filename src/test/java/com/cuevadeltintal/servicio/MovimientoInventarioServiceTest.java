@@ -82,7 +82,7 @@ class MovimientoInventarioServiceTest {
         ReglaNegocioException error = assertThrows(ReglaNegocioException.class,
                 () -> movimientoService.registrarMovimiento(5, formulario(TipoMovimiento.SALIDA, 11)));
 
-        assertEquals("No hay existencias suficientes: solo hay 10 unidades disponibles", error.getMessage());
+        assertEquals("No hay existencias suficientes de Ron Medellin 750 ml: solo hay 10 unidades disponibles", error.getMessage());
         assertEquals(10, ron.getInventario().getCantidadDisponible());
         verify(movimientoRepository, never()).save(any(MovimientoInventario.class));
     }
